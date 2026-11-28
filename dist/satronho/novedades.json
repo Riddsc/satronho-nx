@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-62",
+      "fecha": "28 de noviembre de 2026",
+      "titulo": "Menos memoria en Android",
+      "cambios": [
+        {
+          "tipo": "mejora",
+          "texto": "Android, corrección propia de Satronho NX: el traductor de código gasta unos 800 MB menos en el teléfono y la memoria se queda estable, con topes según la RAM de cada teléfono. En PC no hay cambios en esta build."
+        }
+      ]
+    },
+    {
       "tag": "build-61",
       "fecha": "27 de noviembre de 2026",
       "titulo": "Ocarina of Time se ve limpio en el teléfono",

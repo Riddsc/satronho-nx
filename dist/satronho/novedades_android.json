@@ -1,6 +1,29 @@
 {
   "builds": [
     {
+      "tag": "build-62",
+      "fecha": "28 de noviembre de 2026",
+      "titulo": "Menos memoria y menos cierres en el teléfono",
+      "cambios": [
+        {
+          "tipo": "mejora",
+          "texto": "Corrección propia de Satronho NX: el traductor de código de los juegos gasta mucha menos memoria. Guardaba una lista aparte por cada salto entre bloques de código; ahora esas listas van dentro de la misma tabla. En un Pixel 6 Pro con Ocarina of Time son unos 800 MB menos, y la memoria se queda estable en vez de crecer con el tiempo. Sirve para todos los juegos, de Switch 1 y de Switch 2."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Satronho NX ajusta sus topes según la RAM del teléfono: en los de 8 GB o menos guarda menos imágenes y menos código traducido, para que Android no cierre el juego por falta de memoria."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Con resoluciones por debajo de 1x se achican también imágenes internas de 400 a 511 de alto, que antes se quedaban a tamaño completo."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Ocarina of Time: mientras su escalado final se cambia por el agrandado simple, también se saltan los tres pases que solo preparaban ese escalado."
+        }
+      ]
+    },
+    {
       "tag": "build-61",
       "fecha": "27 de noviembre de 2026",
       "titulo": "Ocarina of Time se ve limpio en el teléfono",

@@ -767,3 +767,8 @@ lichii/nx2`) es la prueba de que no se perdió nada propio ni quedó nada viejo.
   y seguía subiendo); RAM libre del teléfono ~1 GiB (antes 300 MiB). Velocidad igual que antes:
   ~40–60 ms por frame en interiores (864x480) y ~400 ms afuera (1440x810), con "Slow GPU wait"
   de hasta 1,1 s: afuera el cuello de botella es la GPU, no la memoria.
+- **Build-62 (28-nov):** sale de la rama android (972f4dc2 + notas) sin el detector de fugas
+  (`satronho_leaks.cpp` vuelve a quedar fuera de `jni/CMakeLists.txt`, sin la llamada en
+  `MemoryWatch.kt` ni la declaración en `NativeLibrary.kt`). Pendiente para después: tope gráfico más
+  bajo y menor resolución en teléfonos de 8 GB (el Redmi se cierra al pasar del video al juego),
+  liberar memoria al preparar pipelines, 1/2x de Ocarina (alias) y núcleos grandes.

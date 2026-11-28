@@ -1,6 +1,29 @@
 {
   "builds": [
     {
+      "tag": "build-62",
+      "fecha": "November 28, 2026",
+      "titulo": "Less memory and fewer closes on the phone",
+      "cambios": [
+        {
+          "tipo": "mejora",
+          "texto": "Satronho NX's own fix: the games' code translator uses much less memory. It kept a separate list for every jump between code blocks; now those lists live inside the same table. On a Pixel 6 Pro with Ocarina of Time that is about 800 MB less, and memory stays steady instead of growing over time. It helps every game, Switch 1 and Switch 2."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Satronho NX sets its limits by the phone's RAM: on phones with 8 GB or less it keeps fewer images and less translated code, so Android does not close the game for lack of memory."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "With resolutions below 1x, internal images 400 to 511 pixels tall are now scaled down too; they used to stay full size."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Ocarina of Time: while its final upscale is replaced by the simple upscale, the three passes that only prepared it are skipped too."
+        }
+      ]
+    },
+    {
       "tag": "build-61",
       "fecha": "November 27, 2026",
       "titulo": "Ocarina of Time looks clean on the phone",
