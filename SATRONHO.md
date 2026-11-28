@@ -763,3 +763,7 @@ lichii/nx2`) es la prueba de que no se perdió nada propio ni quedó nada viejo.
   `RelinkForDescriptor` usa `find` en vez de `operator[]` (ya no crea entradas vacías).
 - El informe de fugas muestra los 12 mayores (antes 6). Sigue siendo build de prueba: quitar el
   detector antes de una build oficial.
+- Resultado (Pixel, 20 min, 972f4dc2): malloc se estabiliza en ~2,56 GiB (antes 3,38 GiB a los 9 min
+  y seguía subiendo); RAM libre del teléfono ~1 GiB (antes 300 MiB). Velocidad igual que antes:
+  ~40–60 ms por frame en interiores (864x480) y ~400 ms afuera (1440x810), con "Slow GPU wait"
+  de hasta 1,1 s: afuera el cuello de botella es la GPU, no la memoria.
