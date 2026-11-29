@@ -239,6 +239,13 @@ void SetNceEnabled(bool is_39bit) {
         LOG_INFO(Common, "Satronho: Switch 2 program on Android, using Dynarmic instead of NCE");
         is_nce_enabled = false;
     }
+    // Satronho NX: with NCE, Link's Awakening reads a null pointer in its main module
+    // (main+0x10CCE58, lr main+0x13C229C) about 30 s into play on a Mali-G720 phone (builds 62
+    // and 64), the access is skipped and the game freezes. Try Dynarmic for it.
+    if (is_nce_enabled && GetCurrentProgramID() == 0x01006BB00C6F0000ULL) {
+        LOG_INFO(Common, "Satronho: Link's Awakening on Android, using Dynarmic instead of NCE");
+        is_nce_enabled = false;
+    }
 #endif
 }
 

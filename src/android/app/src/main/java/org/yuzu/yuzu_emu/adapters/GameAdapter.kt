@@ -34,6 +34,7 @@ import org.yuzu.yuzu_emu.databinding.CardGameGridBinding
 import org.yuzu.yuzu_emu.databinding.CardGameCarouselBinding
 import org.yuzu.yuzu_emu.model.Game
 import org.yuzu.yuzu_emu.model.GamesViewModel
+import org.yuzu.yuzu_emu.utils.Log
 import org.yuzu.yuzu_emu.utils.GameIconUtils
 import org.yuzu.yuzu_emu.utils.ViewUtils.marquee
 import org.yuzu.yuzu_emu.viewholder.AbstractViewHolder
@@ -270,10 +271,16 @@ class GameAdapter(private val activity: AppCompatActivity) :
                                 .setIcon(GameIconUtils.getShortcutIcon(activity, game))
                                 .setIntent(game.launchIntent)
                                 .build()
-                        ShortcutManagerCompat.pushDynamicShortcut(
-                            YuzuApplication.appContext,
-                            shortcut
-                        )
+                        // Satronho NX: some launchers (HyperOS when the icon is an alias) throw
+                        // «Launcher activity not found»; the game opens without the shortcut.
+                        try {
+                            ShortcutManagerCompat.pushDynamicShortcut(
+                                YuzuApplication.appContext,
+                                shortcut
+                            )
+                        } catch (e: Exception) {
+                            Log.warning("[GameAdapter] No game shortcut: ${e.message}")
+                        }
                         // Satronho NX: this game goes on the «Continuar» widget.
                         val icon = try {
                             GameIconUtils.getGameIcon(activity, game)

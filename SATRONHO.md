@@ -795,3 +795,14 @@ lichii/nx2`) es la prueba de que no se perdió nada propio ni quedó nada viejo.
   10 s «Satronho driver blobs: …» con por qué no se usó cada uno (sin blob guardado, viejo, rechazado por el
   driver, sin llave, sin binarios, lleno, captura fallida). Siguiente: arreglarlo con ese registro y armar en
   segundo plano los pipelines conocidos de Switch 2 en Android.
+- **Build-65 (29-nov), Xiaomi MT6899/Mali-G720 (logs de Ridds con la build-64):** (1) Tocar un juego en la
+  lista de NX cerraba la app: `ShortcutManagerCompat.pushDynamicShortcut` lanza «Launcher activity not found
+  for package dev.satronho.nx» en HyperOS (el ícono es un `activity-alias`); `GameAdapter` lo envuelve en
+  try/catch (como `SatronhoShortcuts`) y el juego abre sin el atajo. (2) Link's Awakening (01006BB00C6F0000)
+  se congela ~30 s después de entrar a jugar en las builds 62 y 64, siempre en el mismo punto: «Satronho NCE:
+  access skipped at pc main+0x10CCE58 lr main+0x13C229C address 0x0» (lectura de un puntero vacío del propio
+  juego; NCE la salta y el juego queda trabado). Prueba: en Android ese juego usa Dynarmic en vez de NCE
+  (`SetNceEnabled`; el loader ahora fija `SetCurrentProgramID` con el title id del NPDM antes de decidir).
+  Si con Dynarmic se congela igual, la causa es el dato que llega vacío (no NCE) y hay que buscar quién lo
+  deja así. Marvel Cosmic Invasion «cortado»: estaba con 1/2x global (`Res1_2X`); Ridds lo pasó a 1x, falta
+  que diga si se ve bien.
