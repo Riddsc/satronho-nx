@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <optional>
 #include <span>
 #include <vector>
@@ -173,6 +175,17 @@ std::optional<ShaderCacheV2::PipelineBinaries> Capture(const vk::DeviceDispatch&
     return captured;
 }
 
+// Satronho NX: where a build leaves the driver blobs, logged every 10 s with the store's counts.
+// On a Pixel 6 Pro, 642 stored blobs gave 0 used and 0 rejected over 997 driver compiles.
+std::atomic<u64> g_no_binaries{};    // the create info takes no binaries
+std::atomic<u64> g_no_key{};         // vkGetPipelineKeyKHR failed
+std::atomic<u64> g_not_stored{};     // no blob for this pipeline's record key
+std::atomic<u64> g_stale{};          // a blob for another driver key (new SPIR-V)
+std::atomic<u64> g_refused{};        // the driver refused the stored binaries
+std::atomic<u64> g_full{};           // the store is full
+std::atomic<u64> g_capture_failed{}; // compiled, but no binaries came out of it
+std::atomic<s64> g_last_report{};
+
 } // Anonymous namespace
 
 std::unique_ptr<PipelineBinaries> PipelineBinaries::Open(const Device& device,
@@ -240,7 +253,24 @@ vk::Pipeline PipelineBinaries::Create(const CreateInfo& ci, VkPipelineCache cach
     const vk::Device& logical = device.GetLogical();
     const vk::DeviceDispatch& dld = device.GetDispatchLoader();
     const VkDevice handle = *logical;
+    {
+        const s64 now = std::chrono::duration_cast<std::chrono::seconds>(
+                            std::chrono::steady_clock::now().time_since_epoch())
+                            .count();
+        s64 last = g_last_report.load(std::memory_order_relaxed);
+        if (now - last >= 10 && g_last_report.compare_exchange_strong(last, now)) {
+            const ShaderCacheV2::DriverBlobCounts counts = Counts();
+            LOG_INFO(Render_Vulkan,
+                     "Satronho driver blobs: {} loaded, {} used, {} rejected, {} written; builds "
+                     "without a stored blob {}, stale {}, refused {}, no key {}, no binaries {}, "
+                     "store full {}, capture failed {}",
+                     counts.loaded, counts.used, counts.rejected, counts.written,
+                     g_not_stored.load(), g_stale.load(), g_refused.load(), g_no_key.load(),
+                     g_no_binaries.load(), g_full.load(), g_capture_failed.load());
+        }
+    }
     if (!TakesBinaries(ci)) {
+        g_no_binaries.fetch_add(1, std::memory_order_relaxed);
         return CreateNormally(logical, ci, cache);
     }
     const VkPipelineCreateInfoKHR key_info{
@@ -251,6 +281,7 @@ vk::Pipeline PipelineBinaries::Create(const CreateInfo& ci, VkPipelineCache cach
     std::optional<std::vector<u8>> driver_key;
     if (dld.vkGetPipelineKeyKHR(handle, &key_info, &pipeline_key) != VK_SUCCESS ||
         !(driver_key = KeyBytes(pipeline_key))) {
+        g_no_key.fetch_add(1, std::memory_order_relaxed);
         return CreateNormally(logical, ci, cache);
     }
     if (const auto payload = store.Find(kind, key)) {
@@ -261,12 +292,18 @@ vk::Pipeline PipelineBinaries::Create(const CreateInfo& ci, VkPipelineCache cach
                 StutterTrace::CountDriverBuild(StutterTrace::DriverBuild::Binary);
                 return vk::Pipeline(pipeline, handle, dld);
             }
+            g_refused.fetch_add(1, std::memory_order_relaxed);
+        } else {
+            g_stale.fetch_add(1, std::memory_order_relaxed);
         }
         // Stale (new SPIR-V for this key) or refused: compiled below, and replaced
         store.Reject(kind, key);
         StutterTrace::CountDriverBuild(StutterTrace::DriverBuild::Rejected);
+    } else {
+        g_not_stored.fetch_add(1, std::memory_order_relaxed);
     }
     if (store.Full()) {
+        g_full.fetch_add(1, std::memory_order_relaxed);
         return CreateNormally(logical, ci, cache);
     }
 
@@ -292,6 +329,8 @@ vk::Pipeline PipelineBinaries::Create(const CreateInfo& ci, VkPipelineCache cach
     if (auto captured = Capture(dld, handle, pipeline)) {
         captured->pipeline_key = std::move(*driver_key);
         store.Store(kind, key, ShaderCacheV2::EncodeBinaries(*captured));
+    } else {
+        g_capture_failed.fetch_add(1, std::memory_order_relaxed);
     }
     const VkReleaseCapturedPipelineDataInfoKHR release{
         .sType = VK_STRUCTURE_TYPE_RELEASE_CAPTURED_PIPELINE_DATA_INFO_KHR,

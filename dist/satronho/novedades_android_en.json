@@ -1,6 +1,25 @@
 {
   "builds": [
     {
+      "tag": "build-64",
+      "fecha": "November 28, 2026",
+      "titulo": "Ocarina back to normal and faster shaders",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "Ocarina of Time and other Switch 2 games run again as in build-62 on Mali phones. The build-63 change that drew everything without asking made Ocarina draw what should stay hidden: in Link's house it fell to 1-3 fps and had to compile hundreds of extra shaders. That change now applies only to Switch 1 games, where it helps."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Shaders are built on 4 of the phone's cores instead of 2 (like the PC version, which uses almost all of them). Where new shaders have to be compiled, the game stalls half as long. If you had already changed that number in Settings, yours is kept."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Every 10 s the log notes what happens to the compiled shaders Satronho NX keeps on the phone: how many are used and why not. Today they are stored but not reused; this lets the next build fix it."
+        }
+      ]
+    },
+    {
       "tag": "build-63",
       "fecha": "November 28, 2026",
       "titulo": "Smoother Switch 1 on Mali phones",

@@ -785,3 +785,13 @@ lichii/nx2`) es la prueba de que no se perdió nada propio ni quedó nada viejo.
   cada 10 s «Satronho NCE: … skipped … halted … pc lr address». (3) Las salidas `reason=CRASH` (código 4) son
   excepciones de Kotlin/Java, sin rastro: `MemoryWatch.installCrashHandler` guarda hilo y pila en
   `satronho_java_crash.txt` y la siguiente sesión los pasa al log («Satronho last crash: …»).
+- **Build-64 (28-nov):** la build-63 empeoró Ocarina en el Pixel: la casa de Link a 0.1-3 fps (antes 40-60 ms
+  por cuadro), con 895 pipelines nuevos que nunca había necesitado y, ya compilados, ~400 ms por cuadro con la
+  CPU sin tope (el GPU dibujaba lo que las condiciones ocultaban). El salto de condiciones sin la extensión queda
+  solo para Switch 1 (`BypassesConditionsWithoutExtension`, `!Settings::CurrentProgramIsSwitch2()`); con la
+  extensión sigue como en Lichii. `pipeline_worker_count` (Android) pasa de 2 a 4 por defecto (en PC son todos los
+  núcleos menos uno; el Mali tarda ~0.8 s por pipeline). Los blobs de `VK_KHR_pipeline_binary` se guardan pero
+  en dos sesiones se usaron 0 de 642 (997 compilaciones, 0 rechazados): `PipelineBinaries::Create` escribe cada
+  10 s «Satronho driver blobs: …» con por qué no se usó cada uno (sin blob guardado, viejo, rechazado por el
+  driver, sin llave, sin binarios, lleno, captura fallida). Siguiente: arreglarlo con ese registro y armar en
+  segundo plano los pipelines conocidos de Switch 2 en Android.

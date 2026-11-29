@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-64",
+      "fecha": "28 de noviembre de 2026",
+      "titulo": "Ocarina vuelve a la normalidad en Android",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "Android: los juegos de Switch 2 en teléfonos Mali vuelven a ir como en la build-62 (la build-63 los hacía dibujar de más); los shaders se arman con 4 núcleos en vez de 2. En PC no hay cambios de comportamiento; el registro anota cada 10 s el uso de los shaders guardados del driver."
+        }
+      ]
+    },
+    {
       "tag": "build-63",
       "fecha": "28 de noviembre de 2026",
       "titulo": "Switch 1 más fluido en teléfonos Mali",

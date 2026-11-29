@@ -1558,6 +1558,13 @@ bool BypassesConditions(VkDriverId driver_id) {
     return driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY ||
            driver_id == VK_DRIVER_ID_ARM_PROPRIETARY || driver_id == VK_DRIVER_ID_MESA_TURNIP;
 }
+
+// Without the extension, only Switch 1 games skip their conditions: in Ocarina of Time (Switch 2)
+// on a Pixel 6 Pro, drawing what the conditions hid brought 560 pipelines never needed before in
+// Link's house and the frame rate down to 0.1-3 fps.
+bool BypassesConditionsWithoutExtension(VkDriverId driver_id) {
+    return BypassesConditions(driver_id) && !Settings::CurrentProgramIsSwitch2();
+}
 } // Anonymous namespace
 
 bool QueryCacheRuntime::HostConditionalRenderingCompareValue(VideoCommon::LookupData object_1,
@@ -1566,7 +1573,7 @@ bool QueryCacheRuntime::HostConditionalRenderingCompareValue(VideoCommon::Lookup
         // Satronho NX: without the extension (Mali-G78, Mali-G720) the CPU fallback reads the
         // query, which waits for the host GPU (Scheduler::Finish) whenever the GPU wrote it:
         // ~45% of each frame of Link's Awakening on a Mali-G720. Those drivers draw instead.
-        if (BypassesConditions(impl->device.GetDriverID())) {
+        if (BypassesConditionsWithoutExtension(impl->device.GetDriverID())) {
             bool cached = object_1.found_query != nullptr;
             if (!cached) {
                 std::scoped_lock lk(impl->buffer_cache.mutex);
@@ -1633,7 +1640,8 @@ bool QueryCacheRuntime::HostConditionalRenderingCompareValues(VideoCommon::Looku
     // Satronho NX: also without the extension, where the CPU fallback would wait for the host
     // GPU on every GPU-written condition (see HostConditionalRenderingCompareValue).
     if ((has_extension && !is_gpu_high && driver_id == VK_DRIVER_ID_INTEL_PROPRIETARY_WINDOWS) ||
-        BypassesConditions(driver_id)) {
+        (has_extension ? BypassesConditions(driver_id)
+                       : BypassesConditionsWithoutExtension(driver_id))) {
         EndHostConditionalRendering();
         TraceConditionalRendering(has_extension ? "driver-bypass" : "driver-bypass-no-extension",
                                   true, object_1.address, object_2.address);
