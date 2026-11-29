@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <atomic>
 #include <cinttypes>
 #include <memory>
 
@@ -28,6 +29,13 @@ namespace {
 struct sigaction g_orig_bus_action;
 struct sigaction g_orig_segv_action;
 struct sigaction g_orig_ill_action;
+
+std::atomic<u64> g_satronho_skips{};
+std::atomic<u64> g_satronho_halts{};
+std::atomic<u64> g_satronho_last_pc{};
+std::atomic<u64> g_satronho_last_lr{};
+std::atomic<u64> g_satronho_last_addr{};
+std::atomic<bool> g_satronho_last_halt{};
 
 // Verify assembly offsets.
 using NativeExecutionParameters = Kernel::KThread::NativeExecutionParameters;
@@ -119,6 +127,14 @@ bool ArmNce::HandleFailedGuestFault(GuestContext* guest_ctx, void* raw_info, voi
 
     // We can't handle the access, so determine why we crashed.
     const bool is_prefetch_abort = host_ctx.pc == reinterpret_cast<u64>(info->si_addr);
+
+    // Satronho NX: counted for the log (signal handler: atomics only), as a skipped access or a
+    // halted thread otherwise leaves a game frozen without a line saying why.
+    (is_prefetch_abort ? g_satronho_halts : g_satronho_skips).fetch_add(1, std::memory_order_relaxed);
+    g_satronho_last_pc.store(host_ctx.pc, std::memory_order_relaxed);
+    g_satronho_last_lr.store(host_ctx.regs[30], std::memory_order_relaxed);
+    g_satronho_last_addr.store(reinterpret_cast<u64>(info->si_addr), std::memory_order_relaxed);
+    g_satronho_last_halt.store(is_prefetch_abort, std::memory_order_relaxed);
 
     // For data aborts, skip the instruction and return to guest code.
     // This will allow games to continue in many scenarios where they would otherwise crash.
@@ -465,6 +481,15 @@ void ArmNce::ClearInstructionCache() {
 
 void ArmNce::InvalidateCacheRange(u64 addr, std::size_t size) {
     this->ClearInstructionCache();
+}
+
+void SatronhoNceFaults(u64& skips, u64& halts, u64& pc, u64& lr, u64& addr, bool& halt) {
+    skips = g_satronho_skips.load(std::memory_order_relaxed);
+    halts = g_satronho_halts.load(std::memory_order_relaxed);
+    pc = g_satronho_last_pc.load(std::memory_order_relaxed);
+    lr = g_satronho_last_lr.load(std::memory_order_relaxed);
+    addr = g_satronho_last_addr.load(std::memory_order_relaxed);
+    halt = g_satronho_last_halt.load(std::memory_order_relaxed);
 }
 
 } // namespace Core

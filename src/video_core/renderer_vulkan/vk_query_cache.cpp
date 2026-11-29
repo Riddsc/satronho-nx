@@ -1551,9 +1551,33 @@ void QueryCacheRuntime::TraceConditionalRendering(const char* path, bool handled
     }
 }
 
+namespace {
+// Drivers whose conditions are not resolved on the host: their draws run as if the condition
+// passed, as the GPU-deferred path costs them more than the draws it would skip.
+bool BypassesConditions(VkDriverId driver_id) {
+    return driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY ||
+           driver_id == VK_DRIVER_ID_ARM_PROPRIETARY || driver_id == VK_DRIVER_ID_MESA_TURNIP;
+}
+} // Anonymous namespace
+
 bool QueryCacheRuntime::HostConditionalRenderingCompareValue(VideoCommon::LookupData object_1,
                                                              [[maybe_unused]] bool qc_dirty) {
     if (!impl->device.IsExtConditionalRendering()) {
+        // Satronho NX: without the extension (Mali-G78, Mali-G720) the CPU fallback reads the
+        // query, which waits for the host GPU (Scheduler::Finish) whenever the GPU wrote it:
+        // ~45% of each frame of Link's Awakening on a Mali-G720. Those drivers draw instead.
+        if (BypassesConditions(impl->device.GetDriverID())) {
+            bool cached = object_1.found_query != nullptr;
+            if (!cached) {
+                std::scoped_lock lk(impl->buffer_cache.mutex);
+                cached = impl->buffer_cache.IsRegionGpuModified(object_1.address, 8);
+            }
+            if (cached) {
+                EndHostConditionalRendering();
+                TraceConditionalRendering("driver-bypass-no-extension", true, object_1.address);
+                return true;
+            }
+        }
         TraceConditionalRendering("extension-unavailable", false, object_1.address);
         return false;
     }
@@ -1565,11 +1589,7 @@ bool QueryCacheRuntime::HostConditionalRenderingCompareValue(VideoCommon::Lookup
 bool QueryCacheRuntime::HostConditionalRenderingCompareValues(VideoCommon::LookupData object_1,
                                                               VideoCommon::LookupData object_2,
                                                               bool qc_dirty, bool equal_check) {
-    if (!impl->device.IsExtConditionalRendering()) {
-        TraceConditionalRendering("extension-unavailable", false, object_1.address, object_2.address);
-        return false;
-    }
-
+    const bool has_extension = impl->device.IsExtConditionalRendering();
     const auto check_in_bc = [&](DAddr address) {
         return impl->buffer_cache.IsRegionGpuModified(address, 8);
     };
@@ -1610,10 +1630,19 @@ bool QueryCacheRuntime::HostConditionalRenderingCompareValues(VideoCommon::Looku
     auto driver_id = impl->device.GetDriverID();
     const bool is_gpu_high = Settings::IsGPULevelHigh();
 
-    if ((!is_gpu_high && driver_id == VK_DRIVER_ID_INTEL_PROPRIETARY_WINDOWS) || driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY || driver_id == VK_DRIVER_ID_ARM_PROPRIETARY || driver_id == VK_DRIVER_ID_MESA_TURNIP) {
+    // Satronho NX: also without the extension, where the CPU fallback would wait for the host
+    // GPU on every GPU-written condition (see HostConditionalRenderingCompareValue).
+    if ((has_extension && !is_gpu_high && driver_id == VK_DRIVER_ID_INTEL_PROPRIETARY_WINDOWS) ||
+        BypassesConditions(driver_id)) {
         EndHostConditionalRendering();
-        TraceConditionalRendering("driver-bypass", true, object_1.address, object_2.address);
+        TraceConditionalRendering(has_extension ? "driver-bypass" : "driver-bypass-no-extension",
+                                  true, object_1.address, object_2.address);
         return true;
+    }
+
+    if (!has_extension) {
+        TraceConditionalRendering("extension-unavailable", false, object_1.address, object_2.address);
+        return false;
     }
 
     for (size_t i = 0; i < 2; i++) {

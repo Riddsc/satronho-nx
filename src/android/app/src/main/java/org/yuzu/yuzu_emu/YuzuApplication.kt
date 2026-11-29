@@ -59,6 +59,7 @@ class YuzuApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        org.yuzu.yuzu_emu.satronho.MemoryWatch.installCrashHandler(this)
         application = this
         org.yuzu.yuzu_emu.satronho.Satronho.init(this)
         documentsTree = DocumentsTree()
@@ -76,6 +77,7 @@ class YuzuApplication : Application() {
         Log.logDeviceInfo()
         org.yuzu.yuzu_emu.satronho.MemoryWatch.logLastExit(this)
         org.yuzu.yuzu_emu.satronho.MemoryWatch.logLastAbort(this)
+        org.yuzu.yuzu_emu.satronho.MemoryWatch.logLastJavaCrash(this)
         ControllerNavigationGlobalHook.install(this)
 
         createNotificationChannels()

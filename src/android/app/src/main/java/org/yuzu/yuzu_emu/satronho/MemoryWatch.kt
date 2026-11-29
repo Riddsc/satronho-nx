@@ -67,6 +67,40 @@ object MemoryWatch {
         }
     }
 
+    /**
+     * Android's exit reason for an uncaught Kotlin/Java exception is only "crash": its thread and
+     * stack go to satronho_java_crash.txt, read into the next session's log.
+     */
+    fun installCrashHandler(context: Context) {
+        val file = File(context.cacheDir, "satronho_java_crash.txt")
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+                file.writeText(
+                    "${format.format(Date())} thread ${thread.name}\n" +
+                        android.util.Log.getStackTraceString(error)
+                )
+            } catch (_: Throwable) {
+            }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    fun logLastJavaCrash(context: Context) {
+        try {
+            val file = File(context.cacheDir, "satronho_java_crash.txt")
+            if (!file.exists()) {
+                return
+            }
+            file.readText().trim().lines().take(60)
+                .forEach { Log.warning("Satronho last crash: $it") }
+            file.delete()
+        } catch (e: Exception) {
+            Log.warning("Satronho memory: could not read the last crash: ${e.message}")
+        }
+    }
+
     fun start(context: Context) {
         stop()
         val am = context.applicationContext.getSystemService(ActivityManager::class.java)

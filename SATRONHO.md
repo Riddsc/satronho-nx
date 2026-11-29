@@ -772,3 +772,16 @@ lichii/nx2`) es la prueba de que no se perdió nada propio ni quedó nada viejo.
   `MemoryWatch.kt` ni la declaración en `NativeLibrary.kt`). Pendiente para después: tope gráfico más
   bajo y menor resolución en teléfonos de 8 GB (el Redmi se cierra al pasar del video al juego),
   liberar memoria al preparar pipelines, 1/2x de Ocarina (alias) y núcleos grandes.
+- **Build-63 (28-nov), Switch 1 fluido en Mali (logs de Link's Awakening en un Xiaomi 15 Pro, MT6899/Mali-G720, y del Pixel):**
+  (1) A ~29 fps, cada cuadro esperaba ~18 ms al GPU: `Nx2StutterSummary` con `buffer_download:373x4565` y
+  `scheduler_finish:373x4560` en 10 s (categoría `query_fence`). Mali-G78 y Mali-G720 no tienen
+  `VK_EXT_conditional_rendering`: `HostConditionalRenderingCompareValue(s)` devolvía false y
+  `Maxwell3D::ProcessQueryCondition` leía la condición con `ReadBlock`, que descarga la memoria escrita por el
+  GPU con `Scheduler::Finish`. Con la extensión, Qualcomm/ARM/Turnip ya se saltaban la condición
+  («driver-bypass»); ahora también sin ella cuando la condición está en la caché de consultas o la escribió el
+  GPU («driver-bypass-no-extension»). Sin medir aún en el teléfono. (2) Link's Awakening (NCE) se congeló a los
+  136 s tras «Unmapped InvalidateNCE for 4096 bytes @ 0x0»: `HandleFailedGuestFault` salta el acceso o detiene el
+  hilo sin dejar nada. Ahora cuenta ambos casos (atómicos en el manejador) y `satronhoPurgeNativeMemory` escribe
+  cada 10 s «Satronho NCE: … skipped … halted … pc lr address». (3) Las salidas `reason=CRASH` (código 4) son
+  excepciones de Kotlin/Java, sin rastro: `MemoryWatch.installCrashHandler` guarda hilo y pila en
+  `satronho_java_crash.txt` y la siguiente sesión los pasa al log («Satronho last crash: …»).

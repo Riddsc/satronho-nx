@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-63",
+      "fecha": "28 de noviembre de 2026",
+      "titulo": "Switch 1 más fluido en teléfonos Mali",
+      "cambios": [
+        {
+          "tipo": "mejora",
+          "texto": "Android, corrección propia de Satronho NX: en teléfonos con GPU Mali los juegos ya no esperan al GPU cada vez que preguntan si un dibujo quedó tapado (casi la mitad de cada cuadro en Link's Awakening). El registro de Android anota también los congelamientos de NCE y los cierres de la app. En PC no hay cambios en esta build."
+        }
+      ]
+    },
+    {
       "tag": "build-62",
       "fecha": "28 de noviembre de 2026",
       "titulo": "Menos memoria en Android",

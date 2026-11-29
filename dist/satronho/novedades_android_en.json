@@ -1,6 +1,25 @@
 {
   "builds": [
     {
+      "tag": "build-63",
+      "fecha": "November 28, 2026",
+      "titulo": "Smoother Switch 1 on Mali phones",
+      "cambios": [
+        {
+          "tipo": "mejora",
+          "texto": "Satronho NX's own fix: phones with a Mali GPU (Pixel, Xiaomi, Redmi, Exynos Samsung) lack a Vulkan feature games use to skip draws that end up hidden. Without it, the emulator stopped everything and waited for the GPU every time the game asked. Now those draws simply run, as already happened on Adreno. In Link's Awakening on a Xiaomi 15 Pro that wait took almost half of every frame. It helps every Switch 1 and Switch 2 game on Mali."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "If a Switch 1 game freezes because it tried to read or jump to memory that does not exist (what happened in Link's Awakening after two minutes), the log now records it with the exact address, so it can be fixed."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "If the app closes because of an error in the app itself (not the game), the log brings what happened and where the next time you open it. Before, Android only said \"crash\" and nothing was left."
+        }
+      ]
+    },
+    {
       "tag": "build-62",
       "fecha": "November 28, 2026",
       "titulo": "Less memory and fewer closes on the phone",

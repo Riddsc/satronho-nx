@@ -1,6 +1,25 @@
 {
   "builds": [
     {
+      "tag": "build-63",
+      "fecha": "28 de noviembre de 2026",
+      "titulo": "Switch 1 más fluido en teléfonos Mali",
+      "cambios": [
+        {
+          "tipo": "mejora",
+          "texto": "Corrección propia de Satronho NX: los teléfonos con GPU Mali (Pixel, Xiaomi, Redmi, Samsung con Exynos) no tienen una función de Vulkan que los juegos usan para saltarse dibujos que quedan tapados. Sin ella, el emulador detenía todo y esperaba al GPU cada vez que el juego preguntaba. Ahora esos dibujos simplemente se hacen, como ya pasaba en Adreno. En Link's Awakening, en un Xiaomi 15 Pro, esa espera se comía casi la mitad de cada cuadro. Sirve para todos los juegos de Switch 1 y de Switch 2 en Mali."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Si un juego de Switch 1 se congela porque intentó leer o saltar a memoria que no existe (lo que pasó en Link's Awakening a los dos minutos), el registro ahora lo anota con la dirección exacta, para poder arreglarlo."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Si la app se cierra por un error de la propia app (no del juego), la próxima vez que la abras el registro trae qué pasó y dónde. Antes Android solo decía «crash» y no quedaba nada."
+        }
+      ]
+    },
+    {
       "tag": "build-62",
       "fecha": "28 de noviembre de 2026",
       "titulo": "Menos memoria y menos cierres en el teléfono",

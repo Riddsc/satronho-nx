@@ -26,6 +26,9 @@
 
 namespace Core {
 void SatronhoJitTotals(u64& blocks_compiled, u64& cache_clears);
+#ifdef HAS_NCE
+void SatronhoNceFaults(u64& skips, u64& halts, u64& pc, u64& lr, u64& addr, bool& halt);
+#endif
 }
 #if defined(__aarch64__)
 namespace Dynarmic::Backend::Arm64 {
@@ -273,6 +276,27 @@ JNIEXPORT void JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_satronhoPurgeNative
     }
     last_compiled = compiled;
     last_clears = clears;
+#ifdef HAS_NCE
+    // Guest accesses NCE could not serve: skipped (the game goes on with a missing read or write)
+    // or a thread halted (it jumped to unmapped code). Either can leave the game frozen.
+    static u64 last_skips = 0;
+    static u64 last_halts = 0;
+    u64 skips = 0;
+    u64 halts = 0;
+    u64 pc = 0;
+    u64 lr = 0;
+    u64 addr = 0;
+    bool halt = false;
+    Core::SatronhoNceFaults(skips, halts, pc, lr, addr, halt);
+    if (skips != last_skips || halts != last_halts) {
+        LOG_WARNING(Frontend, "Satronho NCE: {} guest accesses skipped and {} threads halted since "
+                    "the last line ({} and {} in total); last: {} at pc {:#x} lr {:#x} address {:#x}",
+                    skips - last_skips, halts - last_halts, skips, halts,
+                    halt ? "thread halted" : "access skipped", pc, lr, addr);
+    }
+    last_skips = skips;
+    last_halts = halts;
+#endif
 }
 
 JNIEXPORT jlong JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_satronhoGuestMemoryMib(JNIEnv* env,
