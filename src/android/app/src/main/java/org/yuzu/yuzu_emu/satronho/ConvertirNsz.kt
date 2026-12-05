@@ -8,10 +8,13 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import android.os.StatFs
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -27,13 +30,18 @@ import org.yuzu.yuzu_emu.utils.Log
 
 /**
  * Antes de abrir un juego: si el juego o su actualización o DLC vienen en NSZ sólido (el NSZ
- * normal, sin -B), que el núcleo no puede leer al jugar, los vuelve NSP como `nsz -D` en una
- * carpeta de NX y abre el juego con esos NSP. La segunda vez ya están hechos y abre directo.
+ * normal, sin -B), que el núcleo no puede leer al jugar, los vuelve NSP como `nsz -D`. Los guarda
+ * en «Satronho Games/Juegos/NX» (la carpeta que manda el hub), borra el NSZ y abre el juego con
+ * los NSP. Sin esa carpeta o sin el permiso de archivos, quedan en la carpeta de NX.
  */
 class ConvertirNsz : AppCompatActivity() {
     companion object {
         /** Intent extra: the files were already checked here, open the game as it is. */
         const val EXTRA_LISTO = "satronho_nsz_listo"
+        /** From the hub: «Satronho Games/Juegos/NX», where the NSPs go. */
+        const val EXTRA_DESTINO = "satronho_destino"
+        /** From the hub: the real paths of the game and its extras, in the same order as the URIs. */
+        const val EXTRA_RUTAS = "satronho_rutas"
         private const val CARPETA = "nsz_convertidos"
         private const val MARGEN = 256L * 1024 * 1024
         private val COMPRIMIDOS = setOf("nsz", "xcz")
@@ -67,6 +75,8 @@ class ConvertirNsz : AppCompatActivity() {
     private lateinit var detalle: TextView
     private lateinit var barra: ProgressBar
     private lateinit var boton: Button
+    private lateinit var casilla: CheckBox
+    @Volatile private var quiereBorrar = true
     @Volatile private var cancelado = false
     @Volatile private var trabajando = false
 
@@ -77,9 +87,58 @@ class ConvertirNsz : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = cancelar()
         })
+        if (destinoPublico() != null && !Environment.isExternalStorageManager()) {
+            pedirPermiso()
+        } else {
+            empezar(conPermiso = true)
+        }
+    }
+
+    private var esperandoPermiso = false
+
+    override fun onResume() {
+        super.onResume()
+        if (esperandoPermiso && Environment.isExternalStorageManager()) {
+            esperandoPermiso = false
+            empezar(conPermiso = true)
+        }
+    }
+
+    private fun destinoPublico(): File? =
+        intent.getStringExtra(EXTRA_DESTINO)?.takeIf { it.isNotEmpty() }?.let { File(it) }
+
+    private fun pedirPermiso() {
+        titulo.text = "Permiso de archivos"
+        detalle.text = "Este juego viene en NSZ y hay que pasarlo a NSP.\n" +
+            "Para guardarlo en «Satronho Games/Juegos/NX» (y borrar el NSZ si marcas la casilla), " +
+            "Satronho NX necesita «Acceso a todos los archivos» (se pide una sola vez)."
+        barra.isIndeterminate = false
+        boton.text = "Dar permiso"
+        boton.setOnClickListener {
+            esperandoPermiso = true
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+                        .setData(Uri.parse("package:$packageName"))
+                )
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+        }
+    }
+
+    private fun empezar(conPermiso: Boolean) {
+        if (trabajando) return
         trabajando = true
+        usarPublico = conPermiso && destinoPublico() != null && Environment.isExternalStorageManager()
+        titulo.text = "Preparando el juego…"
+        barra.isIndeterminate = true
+        boton.text = "Cancelar"
+        boton.setOnClickListener { cancelar() }
         thread(name = "ConvertirNsz") { trabajar() }
     }
+
+    @Volatile private var usarPublico = false
 
     private fun vista(): LinearLayout {
         val pad = (24 * resources.displayMetrics.density).toInt()
@@ -104,6 +163,18 @@ class ConvertirNsz : AppCompatActivity() {
             text = "Cancelar"
             setOnClickListener { cancelar() }
         }
+        // Se recuerda lo último que elegiste.
+        val prefs = getSharedPreferences("satronho", MODE_PRIVATE)
+        quiereBorrar = prefs.getBoolean("borrar_nsz", true)
+        casilla = CheckBox(this).apply {
+            text = "Borrar el .nsz cuando el .nsp esté listo"
+            setTextColor(Satronho.DIM)
+            isChecked = quiereBorrar
+            setOnCheckedChangeListener { _, marcada ->
+                quiereBorrar = marcada
+                prefs.edit().putBoolean("borrar_nsz", marcada).apply()
+            }
+        }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -112,6 +183,9 @@ class ConvertirNsz : AppCompatActivity() {
             addView(titulo)
             addView(detalle)
             addView(barra, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, pad))
+            addView(casilla, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = pad / 2; gravity = Gravity.CENTER_HORIZONTAL })
             addView(boton, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = pad; gravity = Gravity.CENTER_HORIZONTAL })
@@ -127,7 +201,13 @@ class ConvertirNsz : AppCompatActivity() {
         if (!isFinishing && !isDestroyed) block()
     }
 
-    private data class Pedido(val uri: String, val nombre: String, val destino: File, val tamano: Long)
+    private data class Pedido(
+        val uri: String,
+        val ruta: File?,
+        val nombre: String,
+        val destino: File,
+        val tamano: Long
+    )
 
     private fun trabajar() {
         try {
@@ -137,20 +217,27 @@ class ConvertirNsz : AppCompatActivity() {
             val todos = listOf(base) + extras
 
             enPantalla { detalle.text = "Revisando los archivos…" }
+            val rutas = intent.getStringArrayListExtra(EXTRA_RUTAS) ?: arrayListOf()
+            val publico = if (usarPublico) destinoPublico()?.apply { mkdirs() } else null
             val pedidos = mutableListOf<Pedido>()
             val reemplazos = mutableMapOf<String, String>()
-            for (uri in todos) {
+            for ((i, uri) in todos.withIndex()) {
                 if (cancelado) return terminar()
                 if (!esComprimido(uri)) continue
                 val nombre = nombreDe(uri)
-                val destino = File(carpeta(this), destinoDe(uri, nombre))
-                if (destino.isFile) {
+                val ruta = rutas.getOrNull(i)?.takeIf { it.isNotEmpty() }?.let { File(it) }
+                val oculto = File(carpeta(this), destinoDe(uri, nombre))
+                val destino = if (publico != null) File(publico, nombre.substringBeforeLast('.') + ".nsp") else oculto
+                // Ya convertido antes: si quedó escondido en la carpeta de NX, se pasa a Satronho Games.
+                if (destino != oculto && oculto.isFile && !destino.exists()) mover(oculto, destino)
+                if (destino.isFile && destino.length() > 0) {
+                    if (destino != oculto) borrarNsz(ruta, destino)
                     reemplazos[uri] = uriPropia(destino)
                     continue
                 }
                 val tamano = NativeLibrary.satronhoNszOutputSize(uri)
                 if (tamano <= 0L) continue // NSZ por bloques o NSP: ya se juega así.
-                pedidos += Pedido(uri, nombre, destino, tamano)
+                pedidos += Pedido(uri, ruta, nombre, destino, tamano)
             }
 
             if (pedidos.isNotEmpty() && !hayEspacio(pedidos, reemplazos.values)) return
@@ -178,7 +265,10 @@ class ConvertirNsz : AppCompatActivity() {
                     !cancelado
                 }
                 when (resultado) {
-                    0 -> reemplazos[p.uri] = uriPropia(p.destino)
+                    0 -> {
+                        reemplazos[p.uri] = uriPropia(p.destino)
+                        if (p.destino.parentFile != carpeta(this)) borrarNsz(p.ruta, p.destino)
+                    }
                     1 -> return terminar()
                     2 -> Log.info("[ConvertirNsz] ${p.nombre} needs no conversion")
                     else -> return fallo(p.nombre, resultado)
@@ -209,6 +299,31 @@ class ConvertirNsz : AppCompatActivity() {
         return "$limpio-$tamano.nsp"
     }
 
+    /** Pasa un NSP de la carpeta de NX a Satronho Games (renombrar, o copiar si no se puede). */
+    private fun mover(desde: File, hacia: File) {
+        try {
+            hacia.parentFile?.mkdirs()
+            if (desde.renameTo(hacia)) return
+            val parcial = File(hacia.path + ".parcial")
+            desde.copyTo(parcial, overwrite = true)
+            if (parcial.renameTo(hacia)) desde.delete() else parcial.delete()
+        } catch (e: Exception) {
+            Log.error("[ConvertirNsz] Could not move ${desde.name}: ${e.message}")
+        }
+    }
+
+    /** El NSP ya está listo y verificado: el NSZ sobra. */
+    private fun borrarNsz(ruta: File?, nsp: File) {
+        if (!quiereBorrar) return
+        if (ruta == null || !ruta.isFile || extension(ruta.name) !in COMPRIMIDOS) return
+        if (!nsp.isFile || nsp.length() == 0L) return
+        if (ruta.delete()) {
+            Log.info("[ConvertirNsz] Deleted ${ruta.name}, now ${nsp.name}")
+        } else {
+            Log.warning("[ConvertirNsz] Could not delete ${ruta.absolutePath}")
+        }
+    }
+
     private fun uriPropia(file: File): String =
         FileProvider.getUriForFile(this, "$packageName.provider", file).toString()
 
@@ -216,7 +331,8 @@ class ConvertirNsz : AppCompatActivity() {
     private fun hayEspacio(pedidos: List<Pedido>, enUso: Collection<String>): Boolean {
         val dir = carpeta(this)
         val falta = pedidos.sumOf { it.tamano } + MARGEN
-        fun libre() = StatFs(dir.absolutePath).availableBytes
+        val donde = pedidos.first().destino.parentFile ?: dir
+        fun libre() = StatFs(donde.absolutePath).availableBytes
         if (libre() < falta) {
             val usados = enUso.map { Uri.parse(it).lastPathSegment }.toSet()
             dir.listFiles()?.filter { it.name !in usados }?.sortedBy { it.lastModified() }?.forEach {

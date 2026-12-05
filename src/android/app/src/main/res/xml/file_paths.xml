@@ -5,4 +5,6 @@
     <external-cache-path name="external_apk_cache" path="." />
     <files-path name="files" path="." />
     <external-files-path name="external_files" path="." />
+    <!-- Satronho NX: the NSPs it writes into «Satronho Games» -->
+    <external-path name="externo" path="." />
 </paths>

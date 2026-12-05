@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-66",
+      "fecha": "5 de diciembre de 2026",
+      "titulo": "Juegos en NSZ que sí abren en Android",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "Android: los juegos en .nsz normal (sólido, sin -B) ya no dicen «No bootable game present!». Al abrirlos desde Satronho Emulation, NX los pasa a .nsp (también la actualización y los DLC), revisa cada pieza contra su firma y los guarda en «Satronho Games/Juegos/NX». Una casilla decide si se borra el .nsz al terminar. La primera vez pide «Acceso a todos los archivos»."
+        }
+      ]
+    },
+    {
       "tag": "build-64",
       "fecha": "28 de noviembre de 2026",
       "titulo": "Ocarina vuelve a la normalidad en Android",
