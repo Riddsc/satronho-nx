@@ -108,6 +108,7 @@ extern "C" {
 #include "video_core/shader_notify.h"
 #include "video_core/shader_warm/shader_warm_builder.h"
 #include "core/perf_stats.h"
+#include "core/file_sys/nsz_convert.h"
 #include "network/announce_multiplayer_session.h"
 
 #define jconst [[maybe_unused]] const auto
@@ -2522,6 +2523,41 @@ JNIEXPORT jintArray JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_satronhoTakeSt
     jintArray array = env->NewIntArray(2);
     env->SetIntArrayRegion(array, 0, 2, values);
     return array;
+}
+
+// Satronho NX: size of the NSP a solid NSZ turns into, or 0 if the file needs no conversion
+// (plain NSP, or an NSZ compressed by blocks, which already plays as it is).
+JNIEXPORT jlong JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_satronhoNszOutputSize(JNIEnv* env, jobject,
+                                                                                   jstring jpath) {
+    const std::string path = Common::Android::GetJString(env, jpath);
+    const auto file = EmulationSession::GetInstance().System().GetFilesystem()->OpenFile(
+        path, FileSys::OpenMode::Read);
+    return static_cast<jlong>(FileSys::SolidNszOutputSize(file));
+}
+
+// Satronho NX: rebuilds a solid NSZ as an NSP at `jout` (see FileSys::NszConvertResult).
+JNIEXPORT jint JNICALL Java_org_yuzu_yuzu_1emu_NativeLibrary_satronhoConvertNsz(JNIEnv* env, jobject,
+                                                                               jstring jpath,
+                                                                               jstring jout,
+                                                                               jobject jcallback) {
+    const std::string path = Common::Android::GetJString(env, jpath);
+    const std::string out = Common::Android::GetJString(env, jout);
+    auto lambda_class = env->GetObjectClass(jcallback);
+    auto invoke = env->GetMethodID(lambda_class, "invoke",
+                                   "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
+    const auto progress = [env, jcallback, invoke](u64 done, u64 total) {
+        auto jdone = Common::Android::ToJDouble(env, static_cast<double>(done));
+        auto jtotal = Common::Android::ToJDouble(env, static_cast<double>(total));
+        auto keep_going = env->CallObjectMethod(jcallback, invoke, jdone, jtotal);
+        const bool result = Common::Android::GetJBoolean(env, keep_going);
+        env->DeleteLocalRef(keep_going);
+        env->DeleteLocalRef(jdone);
+        env->DeleteLocalRef(jtotal);
+        return result;
+    };
+    const auto file = EmulationSession::GetInstance().System().GetFilesystem()->OpenFile(
+        path, FileSys::OpenMode::Read);
+    return static_cast<jint>(FileSys::ConvertNszToNsp(file, out, progress));
 }
 
 // Satronho: which titles a Switch file carries (base game, update or DLC), for the hub to group a

@@ -3,7 +3,11 @@
 
 #pragma once
 
+#include <functional>
+#include <span>
 #include <string_view>
+
+#include "common/common_types.h"
 
 #include "core/file_sys/vfs/vfs_types.h"
 
@@ -31,5 +35,13 @@ namespace Core::Crypto {
 // Install to NAND: same as DecompressNCZ, but solid NCZ is decoded on demand too.
 [[nodiscard]] FileSys::VirtualFile DecompressNCZForInstall(
     const FileSys::VirtualFile& ncz_file, std::string_view output_name);
+
+// Size of the NCA an NCZ (solid or block) holds, or 0 if it is not a valid NCZ.
+[[nodiscard]] u64 NCZDecompressedSize(const FileSys::VirtualFile& ncz_file);
+
+// Writes the whole NCA an NCZ holds (solid or block) to `sink`, in order, a chunk at a time and
+// without keeping it in memory. `sink` returns false to stop. Returns true if it all went out.
+bool StreamNCZ(const FileSys::VirtualFile& ncz_file,
+               const std::function<bool(std::span<const u8>)>& sink);
 
 } // namespace Core::Crypto

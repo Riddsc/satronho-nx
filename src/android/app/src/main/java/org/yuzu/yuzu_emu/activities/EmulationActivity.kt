@@ -99,6 +99,7 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
     private var romSwapThreadStopped = false
     private var romSwapGeneration = 0
     private var hasEmulationSession = processHasEmulationSession
+    private var redirectedToNszConversion = false
     private val romSwapStopTimeoutRunnable = Runnable { onRomSwapStopTimeout() }
 
     private fun onRomSwapStopTimeout() {
@@ -126,6 +127,18 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         ThemeHelper.setTheme(this)
 
         super.onCreate(savedInstanceState)
+        // Satronho NX: a solid NSZ (game, update or DLC) becomes an NSP first, or it won't boot.
+        if (savedInstanceState == null &&
+            org.yuzu.yuzu_emu.satronho.ConvertirNsz.hayQueRevisar(intent)
+        ) {
+            redirectedToNszConversion = true
+            org.yuzu.yuzu_emu.satronho.HubGate.playing = false
+            startActivity(
+                Intent(intent).setClass(this, org.yuzu.yuzu_emu.satronho.ConvertirNsz::class.java)
+            )
+            finish()
+            return
+        }
         org.yuzu.yuzu_emu.satronho.MemoryWatch.start(this)
 
         NativeConfig.reloadGlobalConfig()
@@ -268,6 +281,10 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
     }
 
     override fun onDestroy() {
+        if (redirectedToNszConversion) {
+            super.onDestroy()
+            return
+        }
         org.yuzu.yuzu_emu.satronho.HubGate.playing = false
         org.yuzu.yuzu_emu.satronho.MemoryWatch.stop()
         mainHandler.removeCallbacks(romSwapStopTimeoutRunnable)

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -409,7 +410,103 @@ FileSys::VirtualFile OpenNcz(const FileSys::VirtualFile& f, std::string_view nam
     return nullptr;
 }
 
+// Decodes a solid NCZ start to end into `sink`, a chunk at a time, keeping nothing in memory.
+// Mirrors nsz's decompressor: the body is one zstd stream laid out section after section.
+bool StreamSolid(const FileSys::VirtualFile& f, const std::vector<Section>& sections,
+                 u64 payload_start, const std::function<bool(std::span<const u8>)>& sink) {
+    const auto hdr = f->ReadBytes(HeaderSize, 0);
+    if (hdr.size() != HeaderSize || !sink(hdr)) return false;
+
+    std::unique_ptr<ZSTD_DStream, decltype(&ZSTD_freeDStream)> stream{ZSTD_createDStream(),
+                                                                       &ZSTD_freeDStream};
+    if (!stream) return false;
+    ZSTD_DCtx_setParameter(stream.get(), ZSTD_d_windowLogMax, 31);
+
+    const u64 file_size = f->GetSize();
+    u64 read_pos = payload_start;
+    std::vector<u8> in_buf;
+    ZSTD_inBuffer in{nullptr, 0, 0};
+    std::vector<u8> out_buf(Chunk * 4);
+    u64 frontier = HeaderSize;
+
+    for (const auto& s : sections) {
+        const u64 begin = std::max<u64>(static_cast<u64>(s.offset), HeaderSize);
+        const u64 end = std::max<u64>(static_cast<u64>(s.offset + s.size), begin);
+        if (end <= frontier) continue;
+        u64 pos = std::max<u64>(begin, frontier);
+        std::optional<AESCipher<Key128>> cipher;
+        if (s.Ctr()) cipher.emplace(s.key, Mode::CTR);
+
+        while (pos < end) {
+            const std::size_t want =
+                static_cast<std::size_t>(std::min<u64>(end - pos, out_buf.size()));
+            std::size_t produced = 0;
+            while (produced < want) {
+                if (in.pos >= in.size) {
+                    const std::size_t chunk =
+                        static_cast<std::size_t>(std::min<u64>(Chunk, file_size - read_pos));
+                    if (chunk == 0) { LOG_ERROR(Crypto, "Solid NCZ: truncated"); return false; }
+                    in_buf = f->ReadBytes(chunk, read_pos);
+                    if (in_buf.empty()) { LOG_ERROR(Crypto, "Solid NCZ: truncated"); return false; }
+                    read_pos += in_buf.size();
+                    in = {in_buf.data(), in_buf.size(), 0};
+                }
+                ZSTD_outBuffer outb{out_buf.data() + produced, want - produced, 0};
+                const std::size_t res = ZSTD_decompressStream(stream.get(), &outb, &in);
+                if (ZSTD_isError(res)) {
+                    LOG_ERROR(Crypto, "Solid NCZ: zstd error: {}", ZSTD_getErrorName(res));
+                    return false;
+                }
+                produced += outb.pos;
+            }
+            if (cipher) {
+                Key128 iv{};
+                SetIv(iv, s.counter, pos);
+                cipher->SetIV(iv);
+                cipher->Transcode(out_buf.data(), produced, out_buf.data(), Op::Encrypt);
+            }
+            if (!sink(std::span<const u8>(out_buf.data(), produced))) return false;
+            pos += produced;
+            frontier = pos;
+        }
+    }
+    return true;
+}
+
 } // Anonymous namespace
+
+u64 NCZDecompressedSize(const FileSys::VirtualFile& f) {
+    if (!f) return 0;
+    u64 ps = 0;
+    const auto parsed = ParseHeader(f, ps);
+    if (!parsed) return 0;
+    u64 size = HeaderSize;
+    for (const auto& s : parsed->first)
+        size = std::max<u64>(size, static_cast<u64>(s.offset + s.size));
+    return size;
+}
+
+bool StreamNCZ(const FileSys::VirtualFile& f,
+               const std::function<bool(std::span<const u8>)>& sink) {
+    if (!f) return false;
+    u64 ps = 0;
+    auto parsed = ParseHeader(f, ps);
+    if (!parsed) return false;
+    if (!parsed->second) return StreamSolid(f, parsed->first, ps, sink);
+
+    // Block NCZ: read the on-demand NCA view front to back.
+    const auto nca = OpenNcz(f, f->GetName(), false);
+    if (!nca) return false;
+    const u64 size = nca->GetSize();
+    std::vector<u8> buf(Chunk * 4);
+    for (u64 off = 0; off < size;) {
+        const std::size_t n = static_cast<std::size_t>(std::min<u64>(buf.size(), size - off));
+        if (nca->Read(buf.data(), n, off) != n) return false;
+        if (!sink(std::span<const u8>(buf.data(), n))) return false;
+        off += n;
+    }
+    return true;
+}
 
 bool IsBlockCompressedNCZ(const FileSys::VirtualFile& f) {
     if (!f) return false;

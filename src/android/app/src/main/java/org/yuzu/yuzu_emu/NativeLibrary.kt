@@ -217,6 +217,19 @@ object NativeLibrary {
     external fun satronhoPrepareCancel()
     external fun satronhoGameRequested(programId: String): Boolean
 
+    /** Satronho NX: size of the NSP a solid NSZ becomes, or 0 if it plays as it is. */
+    external fun satronhoNszOutputSize(path: String): Long
+
+    /**
+     * Satronho NX: rebuilds a solid NSZ as an NSP at [out]. [callback] gets (done, total) bytes and
+     * returns false to cancel. 0 ok, 1 cancelled, 2 not an NSZ, 3 write error, 4 bad data, 5 hash.
+     */
+    external fun satronhoConvertNsz(
+        path: String,
+        out: String,
+        callback: (done: Long, total: Long) -> Boolean
+    ): Int
+
     /** Satronho: title ids inside a Switch file (base, update, DLC), comma-separated; "" if unreadable. */
     external fun satronhoContentIds(path: String): String
     external fun satronhoTakeStutters(): IntArray
