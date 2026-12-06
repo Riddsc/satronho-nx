@@ -231,6 +231,14 @@ add_executable(yuzu
 
     user_data_migration.h user_data_migration.cpp
 
+    satronho/idiomas.cpp
+    satronho/idiomas.h
+    satronho/qrcodegen.cpp
+    satronho/qrcodegen.hpp
+    satronho/salas.cpp
+    satronho/salas.h
+    satronho/controles.cpp
+    satronho/controles.h
     satronho/captura.cpp
     satronho/captura.h
     satronho/directo.cpp
@@ -452,6 +460,13 @@ endif()
 target_link_libraries(yuzu PRIVATE nlohmann_json::nlohmann_json)
 target_link_libraries(yuzu PRIVATE common core input_common frontend_common network video_core qt_common)
 target_link_libraries(yuzu PRIVATE Boost::headers Qt6::Widgets Qt6::Concurrent Qt6::Network)
+
+# Satronho: the QR library (Project Nayuki, MIT) keeps its own style; its warnings are not ours.
+if (MSVC)
+    set_source_files_properties(satronho/qrcodegen.cpp PROPERTIES COMPILE_OPTIONS "/w")
+else()
+    set_source_files_properties(satronho/qrcodegen.cpp PROPERTIES COMPILE_OPTIONS "-w")
+endif()
 # Unpacks NVIDIA's files from the Streamline release (nvidia_dlss_panel.cpp).
 target_link_libraries(yuzu PRIVATE ZLIB::ZLIB)
 if (WIN32)

@@ -1,0 +1,27 @@
+{
+  "builds": [
+    {
+      "tag": "build-67",
+      "fecha": "December 6, 2026",
+      "titulo": "Satronho Rooms to play online, controller style and the guides in five languages",
+      "cambios": [
+        {
+          "tipo": "nuevo",
+          "texto": "Satronho Rooms: create a private room and you get a code (SAT-…) and a QR to invite whoever you want through WhatsApp or other apps; the other person joins by typing the code or, on the phone, by reading the QR with the camera or from an image. Before inviting, a guide tells you whether people in another house will be able to get in (a private network like Tailscale, the internet or your Wi-Fi). Eden's public room list stays the same in Multiplayer."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Controller style: the console's own, Xbox Series S or PS5. On the phone, the four buttons on the right of the on-screen controls take that controller's face (A B X Y in their colors, or cross, circle, square and triangle), and it can be set just for one game from its card. On PC it's in Satronho » Controller style."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Buttons by name or by position: «by name» your controller's A is the console's A (the default); «by position» the right button is A. When you change it, the controllers you had already set up adjust right away."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "The guides and the Satronho windows speak Spanish, English, French, Portuguese and Italian, following the app's language (on PC, also the Satronho menus and the meter)."
+        }
+      ]
+    }
+  ]
+}

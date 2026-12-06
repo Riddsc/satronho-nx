@@ -1180,13 +1180,21 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             scale *= overlayControlData.individualScale.let { if (it > 0f) it else 1f }
 
             // Initialize the InputOverlayDrawableButton.
-            val defaultStateBitmap = getBitmap(context, defaultResId, scale)
-            val pressedStateBitmap = getBitmap(context, pressedResId, scale)
+            var defaultStateBitmap = getBitmap(context, defaultResId, scale)
+            var pressedStateBitmap = getBitmap(context, pressedResId, scale)
+            // Satronho: estilo de control (Xbox o PS5) en los cuatro botones de la derecha.
+            val estilo = org.yuzu.yuzu_emu.satronho.EstiloControl
+            estilo.faceBitmap(context, overlayControlData.id, false, defaultStateBitmap.width, defaultStateBitmap.height)?.let {
+                defaultStateBitmap = it
+            }
+            estilo.faceBitmap(context, overlayControlData.id, true, pressedStateBitmap.width, pressedStateBitmap.height)?.let {
+                pressedStateBitmap = it
+            }
             val overlayDrawable = InputOverlayDrawableButton(
                 res,
                 defaultStateBitmap,
                 pressedStateBitmap,
-                button,
+                estilo.buttonFor(context, overlayControlData.id, button),
                 overlayControlData
             )
 

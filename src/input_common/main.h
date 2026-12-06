@@ -139,6 +139,10 @@ public:
     /// Retrieves the button mappings for the given device.
     [[nodiscard]] ButtonMapping GetButtonMappingForDevice(const Common::ParamPackage& device) const;
 
+    /// Satronho: vuelve a poner A/B/X/Y de cada jugador que usa un mando según «por nombre» o
+    /// «por posición» (Settings::values.satronho_pad_by_name). Devuelve cuántos jugadores cambiaron.
+    int ReapplyFaceButtons();
+
     /// Retrieves the motion mappings for the given device.
     [[nodiscard]] MotionMapping GetMotionMappingForDevice(const Common::ParamPackage& device) const;
 

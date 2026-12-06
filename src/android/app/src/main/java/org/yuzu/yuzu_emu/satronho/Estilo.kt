@@ -153,6 +153,42 @@ object Estilo {
             }))
         }
 
+        // Estilo de control: la cara del mando (consola, Xbox o PS5) y cómo van A/B/X/Y.
+        list.addView(title(context, R.string.satronho_pad_style))
+        val styles = listOf(
+            Triple(EstiloControl.ORIGINAL, R.string.satronho_pad_style_original, R.string.satronho_pad_style_original_description),
+            Triple(EstiloControl.XBOX, R.string.satronho_pad_style_xbox, R.string.satronho_pad_style_xbox_description),
+            Triple(EstiloControl.PS5, R.string.satronho_pad_style_ps5, R.string.satronho_pad_style_ps5_description)
+        )
+        val nowStyle = EstiloControl.globalStyle
+        styles.forEach { (value, nameId, descriptionId) ->
+            val row = option(
+                context, 0, context.getString(nameId), context.getString(descriptionId), nowStyle == value
+            ) {
+                EstiloControl.globalStyle = value
+                rebuild()
+            }
+            // En vez del puntito de color, un mando pequeño con la cara de ese estilo.
+            row.removeViewAt(0)
+            row.addView(EstiloControl.PadPreview(context, value),
+                0, LinearLayout.LayoutParams(Satronho.dp(context, 72), Satronho.dp(context, 44)))
+            list.addView(spaced(row))
+        }
+        list.addView(title(context, R.string.satronho_pad_buttons))
+        val byName = EstiloControl.byName
+        listOf(
+            Triple(true, R.string.satronho_pad_by_name, R.string.satronho_pad_by_name_description),
+            Triple(false, R.string.satronho_pad_by_position, R.string.satronho_pad_by_position_description)
+        ).forEach { (value, nameId, descriptionId) ->
+            list.addView(spaced(option(
+                context, if (value) Satronho.GREEN else Satronho.AMBER, context.getString(nameId),
+                context.getString(descriptionId), byName == value
+            ) {
+                EstiloControl.byName = value
+                rebuild()
+            }))
+        }
+
         list.addView(title(context, R.string.satronho_background_logo))
         list.addView(TextView(context).apply {
             text = context.getString(R.string.satronho_background_logo_slider)

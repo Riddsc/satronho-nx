@@ -91,6 +91,20 @@ class NetPlayDialog(context: Context) : BottomSheetDialog(context) {
             else -> {
                 DialogMultiplayerConnectBinding.inflate(layoutInflater).apply {
                     setContentView(root)
+                    // Satronho: salas privadas con código o QR, encima de lo de Eden.
+                    (root as? android.widget.LinearLayout)?.addView(
+                        com.google.android.material.button.MaterialButton(context).apply {
+                            text = context.getString(R.string.satronho_rooms_open)
+                            isAllCaps = false
+                            setOnClickListener {
+                                org.yuzu.yuzu_emu.satronho.Salas.show(
+                                    org.yuzu.yuzu_emu.utils.CompatUtils.findActivity(context)
+                                )
+                                dismiss()
+                            }
+                        },
+                        1
+                    )
                     for (game in GameHelper.cachedGameList) {
                         val gameName = game.title
                         if (gameNameList.none { it[0] == gameName }) {

@@ -33,6 +33,7 @@ object SatronhoScreen {
     const val TAB_ASK = 2
     const val TAB_GUIDES = 3
     const val TAB_STYLE = 4
+    const val TAB_ROOMS = 5
 
     fun show(activity: Activity, onClose: (() -> Unit)? = null, tab: Int = -1) {
         val context: Context = activity
@@ -77,7 +78,8 @@ object SatronhoScreen {
             R.string.satronho_suggested,
             R.string.satronho_ask_tab,
             R.string.satronho_guides_tab,
-            R.string.satronho_style_tab
+            R.string.satronho_style_tab,
+            R.string.satronho_rooms_tab
         ).forEach { tabs.addTab(tabs.newTab().setText(it)) }
         root.addView(tabs)
 
@@ -102,6 +104,7 @@ object SatronhoScreen {
                 TAB_SUGGESTED -> suggestedTab(context)
                 TAB_ASK -> GuideBubble.buildChat(activity, Satronho.speaker("samy"))
                 TAB_STYLE -> Estilo.buildView(activity) { showTabRef(TAB_STYLE) }
+                TAB_ROOMS -> roomsTab(activity)
                 else -> guidesTab(activity)
             }
             body.addView(view, FrameLayout.LayoutParams(
@@ -235,5 +238,26 @@ object SatronhoScreen {
             list.addView(row)
         }
         return ScrollView(context).apply { addView(list) }
+    }
+
+    /** Salas Satronho: qué son y el botón para abrirlas. */
+    private fun roomsTab(activity: Activity): View {
+        val context: Context = activity
+        val pad = Satronho.dp(context, 20)
+        val list = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        list.addView(TextView(context).apply {
+            text = context.getString(R.string.satronho_rooms_intro)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        })
+        list.addView(android.widget.Button(context).apply {
+            text = context.getString(R.string.satronho_rooms_open)
+            isAllCaps = false
+            setTextColor(Satronho.TEAL)
+            setOnClickListener { Salas.show(activity) }
+        })
+        return android.widget.ScrollView(context).apply { addView(list) }
     }
 }

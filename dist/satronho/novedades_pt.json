@@ -1,0 +1,27 @@
+{
+  "builds": [
+    {
+      "tag": "build-67",
+      "fecha": "6 de dezembro de 2026",
+      "titulo": "Salas Satronho para jogar online, estilo de controle e os guias em cinco idiomas",
+      "cambios": [
+        {
+          "tipo": "nuevo",
+          "texto": "Salas Satronho: crie uma sala privada e aparece um código (SAT-…) e um QR para convidar quem quiser pelo WhatsApp ou outras redes; o outro entra digitando o código ou, no celular, lendo o QR com a câmera ou de uma imagem. Antes de convidar, um guia diz se de outra casa vão conseguir entrar (rede privada como o Tailscale, internet ou o seu Wi-Fi). A lista pública de salas do Eden continua igual em Multijogador."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Estilo de controle: o do console, Xbox Series S ou PS5. No celular, os quatro botões da direita do controle na tela ganham a cara desse controle (A B X Y com as suas cores, ou xis, círculo, quadrado e triângulo), e dá para fixar só para um jogo pela ficha dele. No PC fica em Satronho » Estilo de controle."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Botões por nome ou por posição: «por nome» o A do seu controle é o A do console (de fábrica); «por posição» o botão da direita é o A. Ao mudar, os controles que você já tinha configurado se ajustam na hora."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Os guias e as janelas do Satronho falam espanhol, inglês, francês, português e italiano, conforme o idioma do app (no PC, também os menus do Satronho e o medidor)."
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 
 #include "common/scm_rev.h"
 #include "qt_common/config/uisettings.h"
+#include "yuzu/satronho/idiomas.h"
 #include "yuzu/satronho/novedades.h"
 
 namespace Satronho {
@@ -39,6 +40,34 @@ std::vector<BuildNotes> LoadNotes() {
                                      object.value(QStringLiteral("texto")).toString()});
         }
         notes.push_back(std::move(entry));
+    }
+    // Satronho: the builds translated to the app's language replace their Spanish notes; the
+    // rest stay in Spanish.
+    if (Idiomas::Code() != QStringLiteral("es")) {
+        QFile translated(QStringLiteral(":/satronho/novedades_%1.json").arg(Idiomas::Code()));
+        if (translated.open(QIODevice::ReadOnly)) {
+            const QJsonArray builds = QJsonDocument::fromJson(translated.readAll())
+                                          .object()
+                                          .value(QStringLiteral("builds"))
+                                          .toArray();
+            for (const QJsonValue& value : builds) {
+                const QJsonObject build = value.toObject();
+                const QString tag = build.value(QStringLiteral("tag")).toString();
+                for (BuildNotes& note : notes) {
+                    if (note.tag != tag) {
+                        continue;
+                    }
+                    note.date = build.value(QStringLiteral("fecha")).toString();
+                    note.title = build.value(QStringLiteral("titulo")).toString();
+                    note.changes.clear();
+                    for (const QJsonValue& change : build.value(QStringLiteral("cambios")).toArray()) {
+                        const QJsonObject object = change.toObject();
+                        note.changes.push_back({object.value(QStringLiteral("tipo")).toString(),
+                                                object.value(QStringLiteral("texto")).toString()});
+                    }
+                }
+            }
+        }
     }
     return notes;
 }

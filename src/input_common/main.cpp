@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <array>
 #include <memory>
 #include "common/input.h"
 #include "common/param_package.h"
@@ -20,6 +21,7 @@
 #include "input_common/input_engine.h"
 #include "input_common/input_mapping.h"
 #include "input_common/input_poller.h"
+#include "common/settings.h"
 #include "input_common/main.h"
 
 #ifdef ENABLE_LIBUSB
@@ -448,6 +450,39 @@ AnalogMapping InputSubsystem::GetAnalogMappingForDevice(const Common::ParamPacka
 
 ButtonMapping InputSubsystem::GetButtonMappingForDevice(const Common::ParamPackage& device) const {
     return impl->GetButtonMappingForDevice(device);
+}
+
+int InputSubsystem::ReapplyFaceButtons() {
+    static constexpr std::array face{Settings::NativeButton::A, Settings::NativeButton::B,
+                                     Settings::NativeButton::X, Settings::NativeButton::Y};
+    auto& players = Settings::values.players.GetValue();
+    int changed = 0;
+    for (auto& player : players) {
+        const Common::ParamPackage a(player.buttons[Settings::NativeButton::A]);
+        const std::string engine = a.Get("engine", "");
+        if ((engine != "sdl" && engine != "android") || !a.Has("guid") || a.Has("guid2")) {
+            continue;
+        }
+        Common::ParamPackage device;
+        device.Set("engine", engine);
+        device.Set("guid", a.Get("guid", ""));
+        device.Set("port", a.Get("port", 0));
+        const auto mapping = GetButtonMappingForDevice(device);
+        bool any = false;
+        for (const auto button : face) {
+            const auto it = mapping.find(button);
+            if (it == mapping.end()) {
+                continue;
+            }
+            const std::string value = it->second.Serialize();
+            if (player.buttons[button] != value) {
+                player.buttons[button] = value;
+                any = true;
+            }
+        }
+        changed += any ? 1 : 0;
+    }
+    return changed;
 }
 
 MotionMapping InputSubsystem::GetMotionMappingForDevice(const Common::ParamPackage& device) const {

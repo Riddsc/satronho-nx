@@ -34,7 +34,7 @@ class Hub : public QDialog {
     Q_OBJECT
 
 public:
-    enum class Page { Novedades, Sugeridas, Preguntas, Guias };
+    enum class Page { Novedades, Sugeridas, Preguntas, Guias, Controles };
 
     Hub(const std::vector<VkDeviceInfo::Record>& records, bool emulation_running,
         std::function<void()> save_config, Page page, const QString& topic, QWidget* parent);

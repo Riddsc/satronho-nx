@@ -1131,11 +1131,29 @@ ButtonBindings SDLDriver::GetDefaultButtonBinding(
         srr_button = SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1;
     }
 
+    // Satronho, «por nombre»: en un mando Xbox o PlayStation la A de la consola va en el botón A (o la
+    // cruz), abajo. En un mando de Nintendo el nombre y el lugar coinciden, así que no cambia nada.
+    auto a_button = SDL_GAMEPAD_BUTTON_EAST;
+    auto b_button = SDL_GAMEPAD_BUTTON_SOUTH;
+    auto x_button = SDL_GAMEPAD_BUTTON_NORTH;
+    auto y_button = SDL_GAMEPAD_BUTTON_WEST;
+    if (Settings::values.satronho_pad_by_name.GetValue()) {
+        auto* gamepad = joystick->GetSDLGameController();
+        const auto south = gamepad ? SDL_GetGamepadButtonLabel(gamepad, SDL_GAMEPAD_BUTTON_SOUTH)
+                                   : SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN;
+        if (south == SDL_GAMEPAD_BUTTON_LABEL_A || south == SDL_GAMEPAD_BUTTON_LABEL_CROSS) {
+            a_button = SDL_GAMEPAD_BUTTON_SOUTH;
+            b_button = SDL_GAMEPAD_BUTTON_EAST;
+            x_button = SDL_GAMEPAD_BUTTON_WEST;
+            y_button = SDL_GAMEPAD_BUTTON_NORTH;
+        }
+    }
+
     return {
-        std::pair{Settings::NativeButton::A, SDL_GAMEPAD_BUTTON_EAST},
-        {Settings::NativeButton::B, SDL_GAMEPAD_BUTTON_SOUTH},
-        {Settings::NativeButton::X, SDL_GAMEPAD_BUTTON_NORTH},
-        {Settings::NativeButton::Y, SDL_GAMEPAD_BUTTON_WEST},
+        std::pair{Settings::NativeButton::A, a_button},
+        {Settings::NativeButton::B, b_button},
+        {Settings::NativeButton::X, x_button},
+        {Settings::NativeButton::Y, y_button},
         {Settings::NativeButton::LStick, SDL_GAMEPAD_BUTTON_LEFT_STICK},
         {Settings::NativeButton::RStick, SDL_GAMEPAD_BUTTON_RIGHT_STICK},
         {Settings::NativeButton::L, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},

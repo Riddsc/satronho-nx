@@ -21,6 +21,7 @@
 
 #include "qt_common/config/uisettings.h"
 #include "qt_common/util/vk.h"
+#include "yuzu/satronho/controles.h"
 #include "yuzu/satronho/hub.h"
 #include "yuzu/satronho/knowledge.h"
 #include "yuzu/satronho/novedades.h"
@@ -75,6 +76,7 @@ Hub::Hub(const std::vector<VkDeviceInfo::Record>& records, bool emulation_runnin
     tabs->addTab(BuildSugeridas(), Tr("Configuraciones sugeridas"));
     tabs->addTab(BuildPreguntas(), Tr("Pregúntale a los guías"));
     tabs->addTab(BuildGuias(), Tr("Guías"));
+    tabs->addTab(Controles::BuildPage(this, save_config), Tr("Estilo de control"));
     layout->addWidget(tabs);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);

@@ -175,6 +175,9 @@ object NativeInput {
      */
     external fun reloadInputDevices()
 
+    /** Satronho: vuelve a poner A/B/X/Y de los mandos según «por nombre» o «por posición». */
+    external fun satronhoReapplyFaceButtons(): Int
+
     /**
      * Registers a controller to be used with mapping
      * @param device An [InputDevice] or the input overlay wrapped with [YuzuInputDevice]

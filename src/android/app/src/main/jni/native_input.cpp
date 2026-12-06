@@ -285,6 +285,13 @@ void Java_org_yuzu_yuzu_1emu_features_input_NativeInput_reloadInputDevices(JNIEn
     EmulationSession::GetInstance().System().HIDCore().ReloadInputDevices();
 }
 
+jint Java_org_yuzu_yuzu_1emu_features_input_NativeInput_satronhoReapplyFaceButtons(JNIEnv* env,
+                                                                                    jobject j_obj) {
+    const int changed = EmulationSession::GetInstance().GetInputSubsystem().ReapplyFaceButtons();
+    EmulationSession::GetInstance().System().HIDCore().ReloadInputDevices();
+    return changed;
+}
+
 void Java_org_yuzu_yuzu_1emu_features_input_NativeInput_registerController(JNIEnv* env,
                                                                            jobject j_obj,
                                                                            jobject j_device) {

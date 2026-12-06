@@ -806,3 +806,33 @@ lichii/nx2`) es la prueba de que no se perdió nada propio ni quedó nada viejo.
   Si con Dynarmic se congela igual, la causa es el dato que llega vacío (no NCE) y hay que buscar quién lo
   deja así. Marvel Cosmic Invasion «cortado»: estaba con 1/2x global (`Res1_2X`); Ridds lo pasó a 1x, falta
   que diga si se ve bien.
+
+## Build 67 (6-dic): Salas Satronho, estilo de control y los guías en cinco idiomas
+
+- **Salas Satronho** (PC `yuzu/satronho/salas.*`, Android `satronho/Salas.kt`): salas privadas sin
+  anunciar (Room::Create con `NullBackend`, contraseña al azar) y la invitación como código
+  `SAT-XXXXX-XXXXX-XXXXX`. Formato (igual en C++ y Kotlin): bytes `0x10|puerto_propio`, IPv4 (4),
+  secreto (3), [puerto (2)], verificación (rotar a la izquierda y XOR, empieza en 0x5A); en base32
+  con `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`. La contraseña de la sala = base32 del secreto (5 letras).
+  Por dónde entran: Tailscale (100.64/10 o interfaz tailscale/tun), ZeroTier, red de casa o la IP
+  pública (api.ipify.org). En PC el host se une a 127.0.0.1; en Android se crea en la IP elegida
+  (internet → la del Wi-Fi). QR: Nayuki qrcodegen (MIT, `qrcodegen.*`, compilado sin avisos) en PC y
+  ZXing core 3.5.3 en Android (crear y leer: foto con la cámara por `TakePicture` o imagen de la
+  galería). La lista pública de Eden (Multijugador) no se tocó. Menú: Satronho » Salas Satronho
+  (PC), pestaña «Salas» de la pantalla Satronho y un botón arriba en el diálogo de Multijugador
+  (Android). Sin probar con dos equipos reales todavía.
+- **Estilo de control**: ajustes `satronho_pad_style` (0 consola, 1 Xbox, 2 PS5) y
+  `satronho_pad_by_name` (Controls). «Por nombre» cambia el mapeo por defecto de A/B/X/Y
+  (`SDLDriver::GetDefaultButtonBinding` mira la etiqueta del botón de abajo; `Android::
+  GetButtonMappingForDevice`) e `InputSubsystem::ReapplyFaceButtons()` re-mapea al momento a los
+  jugadores con mando (JNI `satronhoReapplyFaceButtons`). En Android, `EstiloControl.kt` dibuja la
+  cara Xbox/PS5 en los 4 botones del control en pantalla y, por nombre, el de abajo manda la A; estilo
+  por juego en la ficha (`pad_style_<programId>` en las preferencias Satronho). PC: pestaña «Estilo
+  de control» del Hub (`controles.*`).
+- **Idiomas**: PC `idiomas.*` instala un QTranslator propio que busca el texto en español en
+  `dist/satronho/idiomas/<en|fr|pt|it>.json` (todo `Tr()` de `yuzu/satronho` y los `tr()` del menú
+  Satronho). Al agregar textos nuevos: sumarlos a esos 4 JSON. Novedades de PC: `novedades_<idioma>.json`
+  reemplaza por `tag` las builds traducidas (por ahora solo la 67). Android: todos los `satronho_*`
+  en values-fr, values-it, values-pt-rBR y values-pt-rPT. **Falta**: «Pregúntale» (conocimiento) en
+  PC sigue en español y en Android usa el inglés para fr/pt/it; unos 20 textos escritos en Kotlin
+  (p. ej. ConvertirNsz) siguen en español.

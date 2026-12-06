@@ -366,6 +366,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics-android:1.7.8")
     implementation("androidx.compose.ui:ui-text-android:1.7.8")
     implementation("net.swiftzer.semver:semver:2.0.0")
+    // Satronho: códigos QR de las Salas Satronho (crear y leer).
+    implementation("com.google.zxing:core:3.5.3")
 }
 
 fun runGitCommand(command: List<String>): String {

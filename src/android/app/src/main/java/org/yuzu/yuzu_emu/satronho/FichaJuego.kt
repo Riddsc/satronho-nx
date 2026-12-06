@@ -219,6 +219,9 @@ object FichaJuego {
                 backupSaves(activity, game)
             })
         }
+        actions.addView(action(R.string.satronho_pad_style_game, Satronho.VIOLET) {
+            pickGameStyle(activity, game)
+        })
         actions.addView(action(R.string.satronho_card_properties, Satronho.LILAC, openProperties))
         root.addView(actions)
 
@@ -233,6 +236,26 @@ object FichaJuego {
      * Every game's saves in one .zip, each in its program id folder: the game's properties →
      * Save data → Import (or the desktop's Ficha Satronho → Restaurar) takes its own folder from it.
      */
+    /** Estilo de control solo para este juego (o el de siempre). */
+    private fun pickGameStyle(activity: Activity, game: Game) {
+        val context: Context = activity
+        val names = arrayOf(
+            context.getString(R.string.satronho_pad_style_same),
+            context.getString(R.string.satronho_pad_style_original),
+            context.getString(R.string.satronho_pad_style_xbox),
+            context.getString(R.string.satronho_pad_style_ps5)
+        )
+        val now = EstiloControl.gameStyle(context, game.programId) + 1
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.satronho_pad_style_game)
+            .setSingleChoiceItems(names, now.coerceIn(0, 3)) { dialog, which ->
+                EstiloControl.setGameStyle(context, game.programId, which - 1)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.satronho_close, null)
+            .show()
+    }
+
     fun backupAll(activity: Activity, games: List<Game>) {
         val withSaves = games.filter { !it.isHomebrew && File(it.saveDir).isDirectory }
             .distinctBy { it.programId }

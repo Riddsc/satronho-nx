@@ -1,0 +1,27 @@
+{
+  "builds": [
+    {
+      "tag": "build-67",
+      "fecha": "6 dicembre 2026",
+      "titulo": "Stanze Satronho per giocare online, stile del controller e le guide in cinque lingue",
+      "cambios": [
+        {
+          "tipo": "nuevo",
+          "texto": "Stanze Satronho: crea una stanza privata e ottieni un codice (SAT-…) e un QR per invitare chi vuoi via WhatsApp o altre app; l'altro entra scrivendo il codice o, sul telefono, leggendo il QR con la fotocamera o da un'immagine. Prima di invitare, una guida ti dice se da un'altra casa potranno entrare (rete privata come Tailscale, internet o il tuo Wi-Fi). L'elenco pubblico delle stanze di Eden resta uguale in Multigiocatore."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Stile del controller: quello della console, Xbox Series S o PS5. Sul telefono, i quattro tasti a destra dei controlli su schermo prendono l'aspetto di quel controller (A B X Y con i loro colori, oppure croce, cerchio, quadrato e triangolo), e si può fissare solo per un gioco dalla sua scheda. Su PC è in Satronho » Stile del controller."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Tasti per nome o per posizione: «per nome» la A del tuo controller è la A della console (di fabbrica); «per posizione» il tasto a destra è la A. Quando lo cambi, i controller già configurati si adattano subito."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Le guide e le finestre di Satronho parlano spagnolo, inglese, francese, portoghese e italiano, secondo la lingua dell'app (su PC, anche i menu Satronho e il misuratore)."
+        }
+      ]
+    }
+  ]
+}

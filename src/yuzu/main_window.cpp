@@ -53,6 +53,9 @@
 #include "yuzu/nup_dialogs.h"
 #include "yuzu/shader_warm_dialog.h"
 #include "yuzu/satronho/captura.h"
+#include "yuzu/satronho/controles.h"
+#include "yuzu/satronho/idiomas.h"
+#include "yuzu/satronho/salas.h"
 #include "yuzu/satronho/directo.h"
 #include "yuzu/satronho/estilo.h"
 #include "yuzu/satronho/juegos.h"
@@ -580,6 +583,22 @@ MainWindow::MainWindow(bool has_broken_vulkan)
             OnSaveConfig();
         });
         add(tr("Guías"), Satronho::Hub::Page::Guias);
+        add(tr("Estilo de control"), Satronho::Hub::Page::Controles);
+        // Salas Satronho: private rooms with an invitation code or a QR (the public list stays in
+        // Multiplayer, as in Eden).
+        QAction* salas = satronho_menu->addAction(tr("Salas Satronho (jugar en línea)"));
+        connect(salas, &QAction::triggered, this, [this] {
+            Satronho::Salas::Open(
+                this,
+                [this] { return multiplayer_state != nullptr && multiplayer_state->OnCloseRoom(); },
+                [this] { OnSaveConfig(); });
+        });
+        // Por nombre / por posición: A/B/X/Y de los mandos ya configurados cambian al momento.
+        Satronho::Controles::SetReapplyHook([this] {
+            const int changed = input_subsystem->ReapplyFaceButtons();
+            QtCommon::system->HIDCore().ReloadInputDevices();
+            return changed;
+        });
         ui->menubar->insertMenu(ui->menu_Help->menuAction(), satronho_menu);
 
         // Looks for a streaming app every five seconds; the status bar says when it changes.
@@ -6491,6 +6510,9 @@ void MainWindow::LoadTranslation() {
         LOG_WARNING(Frontend, "No UI translation for \"{}\" in this build, showing English",
                     language);
     }
+    // Satronho: our own texts (guides, Satronho windows) in Spanish, English, French, Portuguese
+    // or Italian.
+    Satronho::Idiomas::Apply(language);
 }
 
 void MainWindow::OnLanguageChanged(const QString& locale) {

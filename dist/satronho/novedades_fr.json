@@ -1,0 +1,27 @@
+{
+  "builds": [
+    {
+      "tag": "build-67",
+      "fecha": "6 décembre 2026",
+      "titulo": "Salons Satronho pour jouer en ligne, style de manette et les guides en cinq langues",
+      "cambios": [
+        {
+          "tipo": "nuevo",
+          "texto": "Salons Satronho : crée un salon privé et tu obtiens un code (SAT-…) et un QR pour inviter qui tu veux par WhatsApp ou d'autres applis ; l'autre rejoint en tapant le code ou, sur le téléphone, en lisant le QR avec l'appareil photo ou depuis une image. Avant d'inviter, un guide te dit si on pourra entrer depuis une autre maison (réseau privé comme Tailscale, internet ou ton Wi-Fi). La liste publique des salons d'Eden reste pareille dans Multijoueur."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Style de manette : celle de la console, Xbox Series S ou PS5. Sur le téléphone, les quatre boutons de droite des commandes tactiles prennent le look de cette manette (A B X Y avec leurs couleurs, ou croix, rond, carré et triangle), et on peut le fixer pour un seul jeu depuis sa fiche. Sur PC, c'est dans Satronho » Style de manette."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Boutons par nom ou par position : «par nom», le A de ta manette est le A de la console (d'origine) ; «par position», le bouton de droite est le A. Quand tu le changes, les manettes déjà configurées s'ajustent tout de suite."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Les guides et les fenêtres Satronho parlent espagnol, anglais, français, portugais et italien, selon la langue de l'appli (sur PC, aussi les menus Satronho et le compteur)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,29 @@
 {
   "builds": [
     {
+      "tag": "build-67",
+      "fecha": "6 de diciembre de 2026",
+      "titulo": "Salas Satronho para jugar en línea, estilo de control y los guías en cinco idiomas",
+      "cambios": [
+        {
+          "tipo": "nuevo",
+          "texto": "Salas Satronho: crea una sala privada y te sale un código (SAT-…) y un QR para invitar a quien quieras por WhatsApp u otras redes; el otro se une escribiendo el código o, en el celular, leyendo el QR con la cámara o desde una imagen. Antes de invitar, un guía te dice si desde otra casa van a poder entrar (red privada como Tailscale, internet o tu Wi-Fi). La lista pública de salas de Eden sigue igual en Multijugador."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Estilo de control: el de la consola, Xbox Series S o PS5. En el celular, los cuatro botones de la derecha del control en pantalla toman la cara de ese mando (A B X Y con sus colores o cruz, círculo, cuadrado y triángulo), y se puede fijar solo para un juego desde su ficha. En PC está en Satronho » Estilo de control."
+        },
+        {
+          "tipo": "nuevo",
+          "texto": "Botones por nombre o por posición: «por nombre» la A de tu mando es la A de la consola (de fábrica); «por posición» el botón de la derecha es la A. Al cambiarlo, los mandos que ya tenías configurados se ajustan al momento."
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Los guías y las ventanas de Satronho hablan español, inglés, francés, portugués e italiano, según el idioma de la app (en PC, también los menús de Satronho y el medidor)."
+        }
+      ]
+    },
+    {
       "tag": "build-64",
       "fecha": "28 de noviembre de 2026",
       "titulo": "Ocarina vuelve a la normalidad y shaders más rápidos",

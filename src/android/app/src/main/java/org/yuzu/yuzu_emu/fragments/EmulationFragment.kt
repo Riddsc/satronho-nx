@@ -317,6 +317,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             }
 
             game = gameToUse
+            org.yuzu.yuzu_emu.satronho.EstiloControl.currentProgramId = gameToUse.programId
             emulationActivity?.updateSessionGame(gameToUse)
         } catch (e: Exception) {
             Log.error("[EmulationFragment] Error during game setup: ${e.message}")

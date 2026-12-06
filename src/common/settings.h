@@ -961,6 +961,10 @@ struct Values {
 #endif
     };
     Setting<bool> controller_navigation{linkage, true, "controller_navigation", Category::Controls};
+    // Satronho: estilo de control (0 = el de la consola, 1 = Xbox Series S, 2 = PS5) y botones por
+    // nombre (la A del mando es la A de la consola) o por posición (el botón de la derecha es la A).
+    Setting<u8> satronho_pad_style{linkage, 0, "satronho_pad_style", Category::Controls};
+    Setting<bool> satronho_pad_by_name{linkage, true, "satronho_pad_by_name", Category::Controls};
     Setting<bool> enable_joycon_driver{linkage, true, "enable_joycon_driver", Category::Controls};
     Setting<bool> enable_procon_driver{linkage, false, "enable_procon_driver", Category::Controls};
 

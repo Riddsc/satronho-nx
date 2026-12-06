@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <set>
+#include <common/settings.h>
 #include <common/settings_input.h>
 #include <common/thread.h>
 #include <jni.h>
@@ -272,41 +273,29 @@ ButtonMapping Android::GetButtonMappingForDevice(const Common::ParamPackage& par
                                  BuildButtonParamPackageForButton(identifier, KEYCODE_BUTTON_R2));
     }
 
+    // Satronho: «por nombre» (de fábrica) la A del mando es la A de la consola; «por posición» el
+    // botón de la derecha es la A, como en la consola. Los mandos de Nintendo ya traen A y B
+    // cambiados respecto de Android, así que en ellos nombre y lugar coinciden.
+    const bool nintendo_ab = MatchVID(identifier.guid, flipped_ab_vids);
+    const bool nintendo_xy = MatchVID(identifier.guid, flipped_xy_vids);
+    const bool by_position = !Settings::values.satronho_pad_by_name.GetValue();
+    const bool swap_ab = nintendo_ab || by_position;
+    const bool swap_xy = nintendo_xy || by_position;
     if (available_keys.find(KEYCODE_BUTTON_A) != available_keys.end()) {
-        if (MatchVID(identifier.guid, flipped_ab_vids)) {
-            mapping.insert_or_assign(Settings::NativeButton::B, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_A));
-        } else {
-            mapping.insert_or_assign(Settings::NativeButton::A, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_A));
-        }
+        mapping.insert_or_assign(swap_ab ? Settings::NativeButton::B : Settings::NativeButton::A,
+                                 BuildButtonParamPackageForButton(identifier, KEYCODE_BUTTON_A));
     }
     if (available_keys.find(KEYCODE_BUTTON_B) != available_keys.end()) {
-        if (MatchVID(identifier.guid, flipped_ab_vids)) {
-            mapping.insert_or_assign(Settings::NativeButton::A, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_B));
-        } else {
-            mapping.insert_or_assign(Settings::NativeButton::B, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_B));
-        }
+        mapping.insert_or_assign(swap_ab ? Settings::NativeButton::A : Settings::NativeButton::B,
+                                 BuildButtonParamPackageForButton(identifier, KEYCODE_BUTTON_B));
     }
     if (available_keys.find(KEYCODE_BUTTON_X) != available_keys.end()) {
-        if (MatchVID(identifier.guid, flipped_xy_vids)) {
-            mapping.insert_or_assign(Settings::NativeButton::Y, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_X));
-        } else {
-            mapping.insert_or_assign(Settings::NativeButton::X, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_X));
-        }
+        mapping.insert_or_assign(swap_xy ? Settings::NativeButton::Y : Settings::NativeButton::X,
+                                 BuildButtonParamPackageForButton(identifier, KEYCODE_BUTTON_X));
     }
     if (available_keys.find(KEYCODE_BUTTON_Y) != available_keys.end()) {
-        if (MatchVID(identifier.guid, flipped_xy_vids)) {
-            mapping.insert_or_assign(Settings::NativeButton::X, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_Y));
-        } else {
-            mapping.insert_or_assign(Settings::NativeButton::Y, BuildButtonParamPackageForButton(
-                                                                    identifier, KEYCODE_BUTTON_Y));
-        }
+        mapping.insert_or_assign(swap_xy ? Settings::NativeButton::X : Settings::NativeButton::Y,
+                                 BuildButtonParamPackageForButton(identifier, KEYCODE_BUTTON_Y));
     }
 
     if (available_keys.find(KEYCODE_BUTTON_L1) != available_keys.end()) {
