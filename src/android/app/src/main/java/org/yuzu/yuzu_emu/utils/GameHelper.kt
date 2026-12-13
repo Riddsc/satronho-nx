@@ -111,6 +111,10 @@ object GameHelper {
     // be done better imo. Satronho NX: a .nup brings its own updates and add-ons too.
     private val externalContentExtensions = setOf("nsp", "xci", "nsz", "xcz", "nup")
 
+    // Satronho NX: hidden entries are never games. Android keeps a deleted file in the same
+    // folder as ".trashed-<time>-<name>" until the trash is emptied.
+    private fun isHidden(file: MinimalDocumentFile): Boolean = file.filename.startsWith(".")
+
     private fun scanContentContainersRecursive(
         files: Array<MinimalDocumentFile>,
         depth: Int,
@@ -121,6 +125,7 @@ object GameHelper {
         }
 
         files.forEach {
+            if (isHidden(it)) return@forEach
             if (it.isDirectory) {
                 scanContentContainersRecursive(
                     FileUtil.listFiles(it.uri),
@@ -148,6 +153,7 @@ object GameHelper {
         }
 
         files.forEach {
+            if (isHidden(it)) return@forEach
             if (it.isDirectory) {
                 addGamesRecursive(
                     games,

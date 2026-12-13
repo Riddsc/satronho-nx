@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-68",
+      "fecha": "13 dicembre 2026",
+      "titulo": "I giochi che cancelli non riappaiono più",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "Sul telefono, ciò che cancelli non viene eliminato subito: resta nascosto nella stessa cartella come «.trashed-…» finché non si svuota il cestino del telefono. NX lo prendeva per un gioco, quindi i giochi cancellati continuavano a comparire nell'elenco e ad aprirsi. Ora NX ignora questi file e qualsiasi file nascosto. Per liberare spazio, svuota il cestino del telefono."
+        }
+      ]
+    },
+    {
       "tag": "build-67",
       "fecha": "6 dicembre 2026",
       "titulo": "Stanze Satronho per giocare online, stile del controller e le guide in cinque lingue",

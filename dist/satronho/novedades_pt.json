@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-68",
+      "fecha": "13 de dezembro de 2026",
+      "titulo": "Os jogos que você apaga não aparecem mais",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "No celular, o que você apaga não é eliminado na hora: fica escondido na mesma pasta como «.trashed-…» até a lixeira do telefone ser esvaziada. O NX tratava isso como um jogo, então os jogos apagados continuavam aparecendo na lista e abrindo. Agora o NX ignora esses arquivos e qualquer arquivo oculto. Para liberar o espaço, esvazie a lixeira do telefone."
+        }
+      ]
+    },
+    {
       "tag": "build-67",
       "fecha": "6 de dezembro de 2026",
       "titulo": "Salas Satronho para jogar online, estilo de controle e os guias em cinco idiomas",

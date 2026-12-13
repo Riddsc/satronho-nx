@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-68",
+      "fecha": "December 13, 2026",
+      "titulo": "Games you delete no longer keep showing up",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "On Android, deleted files aren't removed right away: they stay hidden in the same folder as \".trashed-…\" until the phone's trash is emptied. NX took them as regular games, so deleted games kept showing up in the list and opening. Now NX ignores those files and any hidden file. To free the space, empty the phone's trash."
+        }
+      ]
+    },
+    {
       "tag": "build-67",
       "fecha": "December 6, 2026",
       "titulo": "Satronho Rooms to play online, controller style and the guides in five languages",

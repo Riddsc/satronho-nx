@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-68",
+      "fecha": "13 décembre 2026",
+      "titulo": "Les jeux que tu supprimes ne réapparaissent plus",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "Sur le téléphone, ce que tu supprimes n'est pas effacé tout de suite : il reste caché dans le même dossier sous le nom «.trashed-…» jusqu'à ce que la corbeille du téléphone soit vidée. NX le prenait pour un jeu, donc les jeux supprimés continuaient d'apparaître dans la liste et de s'ouvrir. Maintenant NX ignore ces fichiers et tout fichier caché. Pour libérer l'espace, vide la corbeille du téléphone."
+        }
+      ]
+    },
+    {
       "tag": "build-67",
       "fecha": "6 décembre 2026",
       "titulo": "Salons Satronho pour jouer en ligne, style de manette et les guides en cinq langues",

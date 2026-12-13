@@ -1,6 +1,17 @@
 {
   "builds": [
     {
+      "tag": "build-68",
+      "fecha": "13 de diciembre de 2026",
+      "titulo": "Los juegos que borras ya no siguen apareciendo",
+      "cambios": [
+        {
+          "tipo": "arreglo",
+          "texto": "En el celular, lo que borras no se elimina de una vez: queda escondido en la misma carpeta como «.trashed-…» hasta que se vacía la papelera del teléfono. NX lo tomaba como un juego más, así que los juegos borrados seguían saliendo en la lista y abriendo. Ahora NX ignora esos archivos y cualquier archivo oculto. Para liberar el espacio, vacía la papelera del teléfono."
+        }
+      ]
+    },
+    {
       "tag": "build-67",
       "fecha": "6 de diciembre de 2026",
       "titulo": "Salas Satronho para jugar en línea, estilo de control y los guías en cinco idiomas",
